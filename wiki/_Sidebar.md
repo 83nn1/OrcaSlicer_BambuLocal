@@ -7,6 +7,7 @@
 - [Druckermodelle](Druckermodelle)
 - [Benachrichtigungen](Benachrichtigungen)
 - [Druckhistorie](Druckhistorie)
+- [Steuerung durch Claude](Steuerung-durch-Claude)
 
 **Weiteres**
 - [Teststand](Teststand)

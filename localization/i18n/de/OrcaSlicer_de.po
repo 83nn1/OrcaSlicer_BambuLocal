@@ -8049,6 +8049,38 @@ msgid "Previews are not loaded while the printer is printing, so that the printe
 msgstr "Während eines laufenden Drucks werden keine Vorschaubilder geladen, damit der Drucker nicht überlastet wird."
 
 # AI Translated
+msgid "Claude"
+msgstr "Claude"
+
+# AI Translated
+msgid "Allow control by Claude"
+msgstr "Steuerung durch Claude erlauben"
+
+# AI Translated
+msgid "If enabled, Claude can operate OrcaSlicer through the Claude Desktop app: arrange and colour objects, change settings, slice and read the results. Only programs on this computer that know the access key OrcaSlicer creates can connect. Prints are never started without you."
+msgstr "Wenn aktiviert, kann Claude OrcaSlicer über die Claude-Desktop-App bedienen: Objekte anordnen und einfärben, Einstellungen ändern, slicen und die Ergebnisse lesen. Verbinden können sich nur Programme auf diesem Computer, die den von OrcaSlicer erzeugten Zugangsschlüssel kennen. Ein Druck wird nie ohne Sie gestartet."
+
+# AI Translated
+msgid "Claude Desktop"
+msgstr "Claude Desktop"
+
+# AI Translated
+msgid "Install in Claude Desktop"
+msgstr "In Claude Desktop installieren"
+
+# AI Translated
+msgid "Adds the OrcaSlicer extension to Claude Desktop. Confirm the installation there."
+msgstr "Fügt die OrcaSlicer-Erweiterung zu Claude Desktop hinzu. Bestätigen Sie die Installation dort."
+
+# AI Translated
+msgid "The extension could not be installed:\n%1%"
+msgstr "Die Erweiterung konnte nicht installiert werden:\n%1%"
+
+# AI Translated
+msgid "The control interface for Claude could not be started on port %1%:\n%2%"
+msgstr "Die Steuer-Schnittstelle für Claude konnte auf Port %1% nicht gestartet werden:\n%2%"
+
+# AI Translated
 msgid "The printer is not responding at the moment, for example while a print starts. The storage is loaded as soon as it reports again."
 msgstr "Der Drucker antwortet gerade nicht, zum Beispiel während ein Druck startet. Der Speicher wird geladen, sobald er sich wieder meldet."
 
