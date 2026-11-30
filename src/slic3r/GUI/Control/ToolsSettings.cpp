@@ -4,7 +4,9 @@
 #include <cctype>
 #include <cfloat>
 #include <cstddef>
+#include <exception>
 #include <map>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -15,6 +17,7 @@
 
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Config.hpp"
+#include "libslic3r/libslic3r.h"
 #include "libslic3r/Model.hpp"
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -672,7 +675,8 @@ ToolResult get_ams(const json&, ToolContext&)
     const std::map<int, DynamicPrintConfig> trays = plater().sidebar().build_filament_ams_list(obj);
     PresetBundle&                           b     = bundle();
     json                                    list  = json::array();
-    for (const auto& [id, cfg] : trays) {
+    for (const auto& tray : trays) {
+        const DynamicPrintConfig& cfg = tray.second;
         auto str = [&cfg](const char* key) {
             const ConfigOptionStrings* opt = cfg.option<ConfigOptionStrings>(key);
             return opt == nullptr || opt->values.empty() ? std::string() : opt->values.front();
