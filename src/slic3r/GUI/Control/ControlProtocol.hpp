@@ -7,6 +7,7 @@
 // JSON-RPC/MCP dispatch onto a tool table, and the small helpers the tools share for reading
 // their arguments. Keeping them free of wxWidgets lets the unit tests exercise them directly.
 
+#include <cstddef>
 #include <functional>
 #include <map>
 #include <optional>

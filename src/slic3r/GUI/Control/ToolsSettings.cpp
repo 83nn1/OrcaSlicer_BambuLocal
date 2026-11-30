@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cfloat>
+#include <cstddef>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -12,6 +14,7 @@
 #include <wx/colour.h>
 
 #include "libslic3r/AppConfig.hpp"
+#include "libslic3r/Config.hpp"
 #include "libslic3r/Model.hpp"
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -26,6 +29,7 @@
 #include "slic3r/GUI/Tab.hpp"
 
 #include "ControlCommon.hpp"
+#include "ControlProtocol.hpp"
 #include "ControlTools.hpp"
 
 namespace Slic3r { namespace Control {

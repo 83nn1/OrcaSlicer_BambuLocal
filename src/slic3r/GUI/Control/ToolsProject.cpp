@@ -2,16 +2,21 @@
 // print dialog.
 
 #include <algorithm>
+#include <cstddef>
 #include <string>
 #include <vector>
 
 #include <boost/filesystem.hpp>
+#include <boost/filesystem/operations.hpp>
 
 #include <wx/base64.h>
+#include <wx/event.h>
+#include <wx/gdicmn.h>
 #include <wx/image.h>
 #include <wx/mstream.h>
 
 #include "libslic3r/AppConfig.hpp"
+#include "libslic3r/Format/ProjectStrategy.hpp"
 #include "libslic3r/Model.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r_version.h"
@@ -30,6 +35,7 @@
 #include "slic3r/GUI/Selection.hpp"
 
 #include "ControlCommon.hpp"
+#include "ControlProtocol.hpp"
 #include "ControlTools.hpp"
 
 namespace Slic3r { namespace Control {

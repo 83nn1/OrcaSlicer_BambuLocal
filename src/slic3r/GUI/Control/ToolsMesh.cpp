@@ -3,20 +3,30 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <boost/filesystem.hpp>
+#include <Eigen/Geometry>
 
 #include "libslic3r/AppConfig.hpp"
+#include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/CutUtils.hpp"
 #include "libslic3r/Emboss.hpp"
 #include "libslic3r/EmbossShape.hpp"
+#include "libslic3r/ExPolygon.hpp"
 #include "libslic3r/Geometry.hpp"
+#include "libslic3r/libslic3r.h"
 #include "libslic3r/MeshBoolean.hpp"
 #include "libslic3r/Model.hpp"
+#include "libslic3r/Point.hpp"
 #include "libslic3r/QuadricEdgeCollapse.hpp"
 #include "libslic3r/TextConfiguration.hpp"
 #include "libslic3r/TriangleMesh.hpp"
@@ -29,6 +39,7 @@
 #include "slic3r/GUI/Plater.hpp"
 
 #include "ControlCommon.hpp"
+#include "ControlProtocol.hpp"
 #include "ControlTools.hpp"
 
 namespace Slic3r { namespace Control {

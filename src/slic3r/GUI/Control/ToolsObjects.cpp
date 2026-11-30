@@ -2,17 +2,27 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <exception>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <boost/filesystem.hpp>
+#include <boost/filesystem/operations.hpp>
+#include <Eigen/Geometry>
 
 #include "libslic3r/BoundingBox.hpp"
+#include "libslic3r/Config.hpp"
+#include "libslic3r/Format/ProjectStrategy.hpp"
 #include "libslic3r/Format/STL.hpp"
 #include "libslic3r/Geometry.hpp"
+#include "libslic3r/libslic3r.h"
 #include "libslic3r/Model.hpp"
+#include "libslic3r/Point.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/TriangleMesh.hpp"
@@ -27,6 +37,7 @@
 #include "slic3r/GUI/Selection.hpp"
 
 #include "ControlCommon.hpp"
+#include "ControlProtocol.hpp"
 #include "ControlTools.hpp"
 
 namespace Slic3r { namespace Control {

@@ -1,11 +1,15 @@
 #include "ControlTools.hpp"
 
 #include <chrono>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "slic3r/GUI/Jobs/Worker.hpp"
 #include "slic3r/GUI/Plater.hpp"
 
 #include "ControlCommon.hpp"
+#include "ControlProtocol.hpp"
 
 namespace Slic3r { namespace Control {
 

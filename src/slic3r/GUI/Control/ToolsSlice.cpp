@@ -3,9 +3,13 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
 #include <string>
 #include <vector>
 
+#include <wx/event.h>
+
+#include "libslic3r/Config.hpp"
 #include "libslic3r/CustomGCode.hpp"
 #include "libslic3r/GCode/GCodeProcessor.hpp"
 #include "libslic3r/GCode/GCodeStatistics.hpp"
@@ -21,6 +25,7 @@
 #include "slic3r/GUI/Plater.hpp"
 
 #include "ControlCommon.hpp"
+#include "ControlProtocol.hpp"
 #include "ControlTools.hpp"
 
 namespace Slic3r { namespace Control {
