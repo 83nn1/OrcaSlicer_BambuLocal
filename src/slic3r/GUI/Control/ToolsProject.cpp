@@ -10,6 +10,7 @@
 #include <boost/filesystem/operations.hpp>
 
 #include <wx/base64.h>
+#include <wx/defs.h>
 #include <wx/event.h>
 #include <wx/gdicmn.h>
 #include <wx/image.h>
