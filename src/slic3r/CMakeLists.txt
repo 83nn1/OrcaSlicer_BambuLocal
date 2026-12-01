@@ -105,6 +105,19 @@ set(SLIC3R_GUI_SOURCES
     GUI/ConfigWizard_private.hpp
     GUI/ConnectPrinter.cpp
     GUI/ConnectPrinter.hpp
+    GUI/Control/ControlCommon.cpp
+    GUI/Control/ControlCommon.hpp
+    GUI/Control/ControlProtocol.cpp
+    GUI/Control/ControlProtocol.hpp
+    GUI/Control/ControlServer.cpp
+    GUI/Control/ControlServer.hpp
+    GUI/Control/ControlTools.cpp
+    GUI/Control/ControlTools.hpp
+    GUI/Control/ToolsMesh.cpp
+    GUI/Control/ToolsObjects.cpp
+    GUI/Control/ToolsProject.cpp
+    GUI/Control/ToolsSettings.cpp
+    GUI/Control/ToolsSlice.cpp
     GUI/CreatePresetsDialog.cpp
     GUI/CreatePresetsDialog.hpp
     GUI/DailyTips.cpp

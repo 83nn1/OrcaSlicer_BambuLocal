@@ -8,6 +8,7 @@
 #include "slic3r/GUI/GUI_Utils.hpp"
 #include <wx/filehistory.h>
 #include "slic3r/GUI/BBLTopbar.hpp"
+#include "slic3r/GUI/Control/ControlServer.hpp"
 #include "libslic3r/Format/bbs_3mf.hpp"
 #include <boost/lexical_cast.hpp>
 #include <optional>
@@ -739,6 +740,8 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
         // Prevent queued selection/UI refresh work from running as normal during reset.
         wxGetApp().set_closing(true);
         wxGetApp().start_exit_watchdog();
+        // Finish or drop Claude's running command before the plater it works on is torn down.
+        Control::shutdown_server();
 
         m_plater->reset();
         this->shutdown();

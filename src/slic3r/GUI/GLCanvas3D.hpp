@@ -940,6 +940,13 @@ public:
     // Signature of the overlay on screen; empty after render(), a paint request or a frame drawn but
     // not shown, so the next frame is presented regardless.
     std::optional<size_t> m_presented_signature;
+    // Target of render_and_capture(), filled and reset by the next presented frame.
+    struct FrameCapture
+    {
+        std::vector<unsigned char>* rgba   = nullptr;
+        unsigned int                width  = 0;
+        unsigned int                height = 0;
+    } m_frame_capture;
     GLModel m_plate_shadow_mask;
     std::string m_plate_shadow_mask_key;
     // Depth-based shadow map used to cast object shadows onto other objects and themselves.
@@ -1168,6 +1175,9 @@ public:
     bool has_mouse_capture() const;
 
     void render(bool only_init = false);
+    // Renders a frame now and copies it, as it is shown on screen, into rgba (RGBA, rows bottom-up).
+    // Used for the screenshot of the control interface. False when the canvas cannot render.
+    bool render_and_capture(std::vector<unsigned char>& rgba, unsigned int& width, unsigned int& height);
     bool is_rendering_enabled()
     {
         return m_enable_render;

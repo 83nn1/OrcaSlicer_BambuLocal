@@ -2548,6 +2548,18 @@ void GLCanvas3D::render(bool only_init)
     _render_frame(true, only_init);
 }
 
+bool GLCanvas3D::render_and_capture(std::vector<unsigned char>& rgba, unsigned int& width, unsigned int& height)
+{
+    m_frame_capture = FrameCapture{&rgba, 0, 0};
+    render();
+    // _render_frame() clears the target once it has read the frame.
+    const bool captured = m_frame_capture.rgba == nullptr;
+    width               = m_frame_capture.width;
+    height              = m_frame_capture.height;
+    m_frame_capture     = FrameCapture{};
+    return captured && width > 0 && height > 0;
+}
+
 void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
 {
     if (m_in_render) {
@@ -2820,6 +2832,17 @@ void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
     // belongs to: on Mesa/X11 that is a fatal BadMatch, not the no-op it is on other platforms. Draws
     // already issued before this point cannot be redirected - only this swap is protected.
     if (m_canvas->IsShownOnScreen() && _set_current()) {
+        if (m_frame_capture.rgba != nullptr) {
+            // Read the finished frame before it is presented.
+            const unsigned int w = std::max(10u, (unsigned int) cnv_size.get_width());
+            const unsigned int h = std::max(10u, (unsigned int) cnv_size.get_height());
+            m_frame_capture.rgba->assign(size_t(w) * size_t(h) * 4, 0);
+            glsafe(::glPixelStorei(GL_PACK_ALIGNMENT, 1));
+            glsafe(::glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, (void*) m_frame_capture.rgba->data()));
+            m_frame_capture.width  = w;
+            m_frame_capture.height = h;
+            m_frame_capture.rgba   = nullptr;
+        }
         m_canvas->SwapBuffers();
         m_frame_profiler.mark("swap");
         if (!overlay_tick)

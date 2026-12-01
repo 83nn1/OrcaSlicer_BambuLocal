@@ -1,0 +1,30 @@
+{
+  "manifest_version": "0.3",
+  "name": "orcaslicer-bambulocal",
+  "display_name": "OrcaSlicer (BambuLocal)",
+  "version": "0.16.1",
+  "description": "Lets Claude operate the running OrcaSlicer: objects, filaments, settings, slicing and results.",
+  "long_description": "Connects Claude Desktop to OrcaSlicer BambuLocal on this computer. Claude can list and colour objects, change process, filament and printer settings globally or per object, add modifiers, cut and paint, slice and read print time, weight and warnings, and take screenshots of the 3D view. Every change appears live in OrcaSlicer and can be undone there. Claude never starts a print. Enable 'Allow control by Claude' in OrcaSlicer's preferences first.",
+  "author": {
+    "name": "OrcaSlicer BambuLocal",
+    "url": "https://github.com/83nn1/OrcaSlicer_BambuLocal"
+  },
+  "homepage": "https://github.com/83nn1/OrcaSlicer_BambuLocal",
+  "license": "AGPL-3.0",
+  "keywords": ["3d printing", "slicer", "orcaslicer", "bambu"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"]
+    }
+  },
+  "tools_generated": true,
+  "compatibility": {
+    "platforms": ["win32", "darwin", "linux"],
+    "runtimes": {
+      "node": ">=16.0.0"
+    }
+  }
+}
