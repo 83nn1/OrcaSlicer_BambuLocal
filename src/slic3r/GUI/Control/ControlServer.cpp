@@ -45,6 +45,12 @@
 #include <wx/stdpaths.h>
 #include <wx/utils.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#include <shlwapi.h>
+#pragma comment(lib, "shlwapi.lib")
+#endif
+
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Utils.hpp"
 #include "libslic3r/Zipper.hpp"
@@ -517,43 +523,58 @@ void apply_server_settings()
     }
 }
 
-bool install_claude_desktop_extension(std::string& error)
+namespace {
+
+// Whether an app is registered to open .mcpb files. Claude Desktop registers one on macOS; on
+// Windows the Microsoft Store build does not, and there is no Claude Desktop for Linux.
+bool mcpb_handler_registered()
 {
-    try {
-        const fs::path source = fs::path(resources_dir()) / "claude_desktop";
-        const fs::path target = fs::temp_directory_path() / "OrcaSlicer-BambuLocal.mcpb";
-        {
-            Zipper zipper(target.string());
-            for (const char* name : {"manifest.json", "server/index.js", "icon.png"}) {
-                const fs::path file = source / name;
-                if (!fs::exists(file)) {
-                    if (std::string(name) == "icon.png")
-                        continue;
-                    throw std::runtime_error("Missing " + file.string());
-                }
-                std::ifstream      in(file.string(), std::ios::binary);
-                std::ostringstream data;
-                data << in.rdbuf();
-                std::string bytes = data.str();
-                if (std::string(name) == "manifest.json") {
-                    // The extension carries the version of the OrcaSlicer build it came with.
-                    json manifest       = json::parse(bytes);
-                    manifest["version"] = BambuLocal_VERSION;
-                    bytes               = manifest.dump(2);
-                }
-                zipper.add_entry(name, bytes.data(), bytes.size());
+#if defined(_WIN32)
+    DWORD size = 0;
+    return AssocQueryStringW(ASSOCF_INIT_IGNOREUNKNOWN, ASSOCSTR_COMMAND, L".mcpb", L"open", nullptr, &size) == S_FALSE ||
+           AssocQueryStringW(ASSOCF_INIT_IGNOREUNKNOWN, ASSOCSTR_APPID, L".mcpb", nullptr, nullptr, &size) == S_FALSE;
+#elif defined(__APPLE__)
+    return true;
+#else
+    return false;
+#endif
+}
+
+} // namespace
+
+ExtensionPackage install_claude_desktop_extension()
+{
+    const fs::path source = fs::path(resources_dir()) / "claude_desktop";
+    const fs::path target = fs::temp_directory_path() / "OrcaSlicer-BambuLocal.mcpb";
+    {
+        Zipper zipper(target.string());
+        for (const char* name : {"manifest.json", "server/index.js", "icon.png"}) {
+            const fs::path file = source / name;
+            if (!fs::exists(file)) {
+                if (std::string(name) == "icon.png")
+                    continue;
+                throw std::runtime_error("Missing " + file.string());
             }
-            zipper.finalize();
+            std::ifstream      in(file.string(), std::ios::binary);
+            std::ostringstream data;
+            data << in.rdbuf();
+            std::string bytes = data.str();
+            if (std::string(name) == "manifest.json") {
+                // The extension carries the version of the OrcaSlicer build it came with.
+                json manifest       = json::parse(bytes);
+                manifest["version"] = BambuLocal_VERSION;
+                bytes               = manifest.dump(2);
+            }
+            zipper.add_entry(name, bytes.data(), bytes.size());
         }
-        if (!wxLaunchDefaultApplication(GUI::from_path(target))) {
-            error = "No application is registered for .mcpb files. Install Claude Desktop, then open " + target.string();
-            return false;
-        }
-        return true;
-    } catch (const std::exception& err) {
-        error = err.what();
-        return false;
+        zipper.finalize();
     }
+    ExtensionPackage package;
+    package.path = target.string();
+    // Opening the file without a registered app would only bring up the system's app picker.
+    if (mcpb_handler_registered())
+        package.opened = wxLaunchDefaultApplication(GUI::from_path(target));
+    return package;
 }
 
 }} // namespace Slic3r::Control

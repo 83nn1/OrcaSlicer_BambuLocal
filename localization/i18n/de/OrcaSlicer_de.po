@@ -8073,6 +8073,23 @@ msgid "Adds the OrcaSlicer extension to Claude Desktop. Confirm the installation
 msgstr "Fügt die OrcaSlicer-Erweiterung zu Claude Desktop hinzu. Bestätigen Sie die Installation dort."
 
 # AI Translated
+# Needs human review: menu names as Claude Desktop shows them in German
+msgid ""
+"The extension is ready as %1%. The folder that holds it is now open.\n"
+"\n"
+"Drag the file into the Claude Desktop window, or in Claude Desktop choose "
+"Settings > Extensions > Advanced settings > Install Extension... and select "
+"the file. Then confirm the installation."
+msgstr ""
+"Die Erweiterung liegt bereit als %1%. Der Ordner mit der Datei ist jetzt "
+"geöffnet.\n"
+"\n"
+"Ziehe die Datei in das Fenster von Claude Desktop, oder wähle in Claude "
+"Desktop Einstellungen > Erweiterungen > Erweiterte Einstellungen > "
+"Erweiterung installieren... und dann die Datei. Bestätige danach die "
+"Installation."
+
+# AI Translated
 msgid "The extension could not be installed:\n%1%"
 msgstr "Die Erweiterung konnte nicht installiert werden:\n%1%"
 

@@ -22,9 +22,16 @@ void apply_server_settings();
 void shutdown_server();
 bool server_running();
 
+struct ExtensionPackage
+{
+    std::string path;           // the .mcpb file
+    bool        opened = false; // handed to the app registered for .mcpb files (Claude Desktop)
+};
+
 // Packs the Claude Desktop extension shipped in resources/claude_desktop into a .mcpb file in the
-// temp folder and opens it, which makes Claude Desktop offer to install it. Returns false and sets
-// error when that fails.
-bool install_claude_desktop_extension(std::string& error);
+// temp folder. When an app is registered for .mcpb files, opens the file with it, which makes
+// Claude Desktop offer to install it; otherwise the caller has the user hand the file to Claude
+// Desktop. Throws std::exception when the file cannot be written.
+ExtensionPackage install_claude_desktop_extension();
 
 }} // namespace Slic3r::Control

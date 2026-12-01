@@ -17,7 +17,8 @@ Beispiele für Aufträge:
 
 1. Claude Desktop installieren, falls es noch nicht installiert ist.
 2. In Orca **Einstellungen > Online > Claude** öffnen und **„Steuerung durch Claude erlauben“** anhaken.
-3. Auf **„In Claude Desktop installieren“** klicken. Claude Desktop öffnet sich und fragt, ob die Erweiterung „OrcaSlicer (BambuLocal)“ installiert werden soll. Mit „Installieren“ bestätigen.
+3. Auf **„In Claude Desktop installieren“** klicken. Ist Claude Desktop für `.mcpb`-Dateien eingetragen (macOS), öffnet es sich und fragt, ob die Erweiterung „OrcaSlicer (BambuLocal)“ installiert werden soll. Mit „Installieren“ bestätigen.
+   Die Windows-Version aus dem Microsoft Store trägt sich dafür nicht ein. Dann öffnet Orca den Explorer mit der markierten Datei `OrcaSlicer-BambuLocal.mcpb` (im Temp-Ordner). Die Datei ins Fenster von Claude Desktop ziehen oder in Claude Desktop **Einstellungen > Erweiterungen > Erweiterte Einstellungen > Erweiterung installieren…** wählen und die Datei auswählen, danach die Installation bestätigen.
 
 Das ist alles. Ab jetzt kann Claude Orca bedienen, solange Orca läuft und das Häkchen gesetzt ist. Ist Orca geschlossen, sagt Claude, dass es Orca nicht erreicht.
 
@@ -49,7 +50,7 @@ Bevor Claude ungespeicherte Arbeit verwirft (anderes Projekt öffnen, neues Proj
 
 - **Claude sagt, Orca sei nicht erreichbar:** Orca starten und prüfen, ob das Häkchen gesetzt ist.
 - **Fehlermeldung beim Aktivieren, der Port sei belegt:** Ein anderes Programm benutzt Port 13619. Bei geschlossenem Orca kann man in `OrcaSlicer.conf` (im Datenordner) im Abschnitt `"app"` einen anderen Port eintragen, z. B. `"claude_control_port": "13620"`.
-- **„Die Erweiterung konnte nicht installiert werden: No application is registered for .mcpb files“:** Claude Desktop ist nicht installiert. Nach der Installation den Knopf noch einmal drücken.
+- **Das Installationsfenster von Claude Desktop schließt sich ohne Meldung:** Das ist ein bekannter Fehler einiger Store-Versionen von Claude Desktop ([mcpb#281](https://github.com/modelcontextprotocol/mcpb/issues/281)). Claude Desktop aktualisieren und es noch einmal versuchen.
 - **Claude meldet, dass OrcaSlicer nicht rechtzeitig reagiert hat:** In Orca ist ein Dialog offen. Den Dialog schließen und den Auftrag wiederholen.
 
 Im Log steht beim Start `Claude control: listening on 127.0.0.1:<Port>`.

@@ -46,9 +46,12 @@ Claude Desktop ──stdio──> extension (Node, resources/claude_desktop) ─
     turn on the setting. That way Claude Desktop can load the extension at any time.
 
 The install button packs `resources/claude_desktop` into `orcaslicer-bambulocal.mcpb` in the temp
-folder, stamps the fork's version into the manifest, and opens the file. Opening it makes Claude
-Desktop show its install dialog. This is the only setup step, the same as for other Claude Desktop
-extensions.
+folder and stamps the fork's version into the manifest. When an app is registered for `.mcpb` files,
+OrcaSlicer opens the file with it, which makes Claude Desktop show its install dialog. Claude Desktop
+registers one on macOS, but the Microsoft Store build for Windows does not, and opening the file
+there would only bring up the Windows app picker. So where no app is registered, OrcaSlicer opens the
+folder with the file selected and says to drag it into Claude Desktop or pick it in its extension
+settings. Either way this is the only setup step, the same as for other Claude Desktop extensions.
 
 ## Control files
 
