@@ -10,6 +10,7 @@ Technische Dokumentation zu diesem Fork von [OrcaSlicer](https://github.com/Orca
 - [Druckermodelle](Druckermodelle): was bei P1/A1 und was bei X1, X2D und H2 gilt
 - [Benachrichtigungen](Benachrichtigungen): Desktop-Meldung, wenn ein Druck fertig ist, abbricht oder pausiert
 - [Druckhistorie](Druckhistorie): im Speicher-Tab steht bei jeder Datei, wann sie zuletzt gedruckt wurde und ob es geklappt hat
+- [Steuerung durch Claude](Steuerung-durch-Claude): Claude in Claude Desktop bedient Orca: Filamente zuweisen, Einstellungen berechnen und ändern, slicen
 
 ## Weiteres
 

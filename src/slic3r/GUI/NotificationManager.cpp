@@ -3348,6 +3348,27 @@ void NotificationManager::set_in_preview(bool preview)
     }
 }
 
+std::vector<std::pair<std::string, std::string>> NotificationManager::get_warning_and_error_texts() const
+{
+	std::vector<std::pair<std::string, std::string>> out;
+	for (const std::unique_ptr<PopNotification>& n : m_pop_notifications) {
+		const PopNotification::EState state = n->get_state();
+		if (state == PopNotification::EState::ClosePending || state == PopNotification::EState::Finished)
+			continue;
+		const NotificationData& data = n->get_data();
+		const char* level = data.level == NotificationLevel::ErrorNotificationLevel          ? "error" :
+		                    data.level == NotificationLevel::SeriousWarningNotificationLevel ? "serious_warning" :
+		                    data.level == NotificationLevel::WarningNotificationLevel        ? "warning" : nullptr;
+		if (level == nullptr)
+			continue;
+		std::string text = data.text1;
+		if (!data.text2.empty())
+			text += " " + data.text2;
+		out.emplace_back(level, text);
+	}
+	return out;
+}
+
 bool NotificationManager::has_slicing_error_notification()
 {
 	return std::any_of(m_pop_notifications.begin(), m_pop_notifications.end(), [](auto &n) {

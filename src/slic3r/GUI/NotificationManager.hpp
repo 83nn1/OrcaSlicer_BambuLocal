@@ -234,6 +234,9 @@ public:
 	void on_change_color_mode(bool is_dark);
 	// init is called after canvas3d is created. Notifications added before init are not showed or updated
 	void init() { m_initialized = true; }
+	// Level ("error", "serious_warning", "warning") and text of every open warning or error
+	// notification, as the control interface reports them after slicing.
+	std::vector<std::pair<std::string, std::string>> get_warning_and_error_texts() const;
 	// Push a prefabricated notification from basic_notifications (see the table at the end of this file).
 	void push_notification(const NotificationType type, int timestamp = 0);
 	// Push a NotificationType::CustomNotification with NotificationLevel::RegularNotificationLevel and 10s fade out interval.

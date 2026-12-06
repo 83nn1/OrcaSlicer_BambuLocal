@@ -209,6 +209,7 @@
 #include "../Utils/UndoRedo.hpp"
 #include "slic3r/Config/Snapshot.hpp"
 #include "Preferences.hpp"
+#include "Control/ControlServer.hpp"
 #include "Tab.hpp"
 #include "UpdateDialogs.hpp"
 #include "Mouse3DController.hpp"
@@ -1243,6 +1244,10 @@ void GUI_App::post_init()
     }
     if (m_startup_cloud_report)
         std::exchange(m_startup_cloud_report, nullptr)();
+
+    // The control interface for Claude; it stays off unless enabled in Preferences.
+    if (is_editor())
+        Control::apply_server_settings();
 
     BOOST_LOG_TRIVIAL(info) << "finished post_init";
 //BBS: remove the single instance currently
@@ -2944,6 +2949,7 @@ bool GUI_App::OnInit()
 
 int GUI_App::OnExit()
 {
+    Control::shutdown_server();
     stop_http_server();
     stop_sync_user_preset();
     if (m_startup_cloud_plugin_fetch_thread.joinable())

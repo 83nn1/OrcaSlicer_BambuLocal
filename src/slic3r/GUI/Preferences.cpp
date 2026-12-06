@@ -7,6 +7,8 @@
 #include "Plater.hpp"
 #include "GLCanvas3D.hpp" // ORCA: for live preview refresh when toggling "Dim lower layers"
 #include "MsgDialog.hpp"
+#include "Control/ControlServer.hpp"
+#include "format.hpp"
 #include "I18N.hpp"
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Format/DRC.hpp"
@@ -26,6 +28,7 @@
 #include <algorithm>
 #include <wx/intl.h>
 #include <cstddef>
+#include <exception>
 #include "libslic3r/libslic3r.h"
 #include "libslic3r/Utils.hpp"
 #include "slic3r/GUI/Widgets/TextInput.hpp"
@@ -1060,6 +1063,7 @@ wxBoxSizer *PreferencesDialog::create_item_checkbox(wxString title, wxString too
     checkbox->SetToolTip(tip);
 
     if (param == "sync_user_preset") { m_sync_user_preset_checkbox = checkbox; }
+    if (param == Control::CONFIG_ENABLED) { m_claude_control_checkbox = checkbox; }
     if (param == SETTING_OPENGL_SKIP_IDENTICAL_FRAMES) { m_skip_identical_frames_checkbox = checkbox; }
 
     m_sizer->Add(checkbox, 0, wxALIGN_CENTER);
@@ -1095,6 +1099,9 @@ wxBoxSizer *PreferencesDialog::create_item_checkbox(wxString title, wxString too
             if (enabled) wxGetApp().on_stealth_mode_enter();
             if (m_sync_user_preset_checkbox) m_sync_user_preset_checkbox->Enable(!enabled);
             if (m_bambu_cloud_checkbox)      m_bambu_cloud_checkbox->Enable(!enabled);
+        }
+        else if (param == Control::CONFIG_ENABLED) {
+            Control::apply_server_settings();
         }
         else if (param == "hide_login_side_panel") {
             if (WebViewPanel* home = WebViewPanel::if_built()) {
@@ -2280,6 +2287,46 @@ void PreferencesDialog::create_items()
 
     auto item_plugin_version = create_item_network_plugin_version(_L("Network plug-in version"), _L("Select the network plug-in version to use"));
     g_sizer->Add(item_plugin_version);
+
+    //// ONLINE > Claude
+    g_sizer->Add(create_item_title(_L("Claude")), 1, wxEXPAND);
+
+    auto item_claude_control = create_item_checkbox(_L("Allow control by Claude"),
+                                                    _L("If enabled, Claude can operate OrcaSlicer through the Claude Desktop app: arrange and colour objects, change settings, slice and read the results. Only programs on this computer that know the access key OrcaSlicer creates can connect. Prints are never started without you."),
+                                                    Control::CONFIG_ENABLED);
+    g_sizer->Add(item_claude_control);
+
+    auto item_claude_install = create_item_button(_L("Claude Desktop"), _L("Install in Claude Desktop"), "",
+                                                  _L("Adds the OrcaSlicer extension to Claude Desktop. Confirm the installation there."),
+                                                  [this]() {
+        if (!app_config->get_bool(Control::CONFIG_ENABLED)) {
+            app_config->set_bool(Control::CONFIG_ENABLED, true);
+            app_config->save();
+            if (m_claude_control_checkbox)
+                m_claude_control_checkbox->SetValue(true);
+            Control::apply_server_settings();
+        }
+        try {
+            const Control::ExtensionPackage package = Control::install_claude_desktop_extension();
+            if (!package.opened) {
+                // No app opens .mcpb files here (Claude Desktop from the Microsoft Store registers none):
+                // show the file so it can be dragged into Claude Desktop.
+                desktop_open_any_folder(package.path);
+                MessageDialog(this,
+                              format_wxstr(_L("The extension is ready as %1%. The folder that holds it is now open.\n\n"
+                                              "Drag the file into the Claude Desktop window, or in Claude Desktop choose "
+                                              "Settings > Extensions > Advanced settings > Install Extension... and select the "
+                                              "file. Then confirm the installation."),
+                                           from_u8(package.path)),
+                              _L("Claude Desktop"), wxOK | wxICON_INFORMATION)
+                    .ShowModal();
+            }
+        } catch (const std::exception& err) {
+            MessageDialog(this, format_wxstr(_L("The extension could not be installed:\n%1%"), from_u8(err.what())),
+                          _L("Claude Desktop"), wxOK | wxICON_WARNING).ShowModal();
+        }
+    });
+    g_sizer->Add(item_claude_install);
 
     g_sizer->AddSpacer(FromDIP(10));
     sizer_page->Add(g_sizer, 0, wxEXPAND);
