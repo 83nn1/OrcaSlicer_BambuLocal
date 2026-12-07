@@ -17,6 +17,7 @@
 #include <wx/mstream.h>
 
 #include "libslic3r/AppConfig.hpp"
+#include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/Format/ProjectStrategy.hpp"
 #include "libslic3r/Model.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -25,6 +26,7 @@
 #include "slic3r/GUI/DeviceCore/DevManager.h"
 #include "slic3r/GUI/DeviceManager.hpp"
 #include "slic3r/GUI/Event.hpp"
+#include "slic3r/GUI/GCodeViewer.hpp"
 #include "slic3r/GUI/GLCanvas3D.hpp"
 #include "slic3r/GUI/GLToolbar.hpp"
 #include "slic3r/GUI/GUI.hpp"
@@ -271,8 +273,13 @@ ToolResult screenshot(const json& args, ToolContext& ctx)
             p.select_view(camera);
         if (zoom == "plate")
             canvas->zoom_to_plate(-1);
-        else if (zoom == "objects")
-            canvas->zoom_to_volumes();
+        else if (zoom == "objects") {
+            // The preview draws the toolpaths, not the model volumes: frame those when there are any.
+            if (p.is_preview_shown() && canvas->get_gcode_viewer().get_paths_bounding_box().defined)
+                canvas->zoom_to_gcode();
+            else
+                canvas->zoom_to_volumes();
+        }
         else if (zoom == "selection")
             canvas->zoom_to_selection();
         else if (!zoom.empty() && zoom != "keep")
