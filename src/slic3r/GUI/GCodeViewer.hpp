@@ -519,6 +519,34 @@ public:
 
     bool is_legend_shown() const { return m_legend_visible && m_legend_enabled; }
     void show_legend(bool show) { m_legend_visible = show; }
+    bool is_legend_visible() const { return m_legend_visible; }
+
+    // BambuLocal: preview display state for the control interface. The setters change what the
+    // legend's checkboxes change, and refresh the moves slider as a click there does.
+    const std::vector<libvgcode::EViewType>& get_view_type_items() const { return view_type_items; }
+    std::vector<libvgcode::EGCodeExtrusionRole> get_extrusion_roles() const { return m_viewer.get_extrusion_roles(); }
+    bool is_extrusion_role_visible(libvgcode::EGCodeExtrusionRole role) const { return m_viewer.is_extrusion_role_visible(role); }
+    void set_extrusion_role_visible(libvgcode::EGCodeExtrusionRole role, bool visible) {
+        if (m_viewer.is_extrusion_role_visible(role) != visible) {
+            m_viewer.toggle_extrusion_role_visibility(role);
+            update_moves_slider();
+        }
+    }
+    bool is_option_visible(libvgcode::EOptionType type) const { return m_viewer.is_option_visible(type); }
+    void set_option_visible(libvgcode::EOptionType type, bool visible) {
+        if (m_viewer.is_option_visible(type) != visible) {
+            m_viewer.toggle_option_visibility(type);
+            update_moves_slider();
+        }
+    }
+    std::vector<uint8_t> get_used_extruders_ids() const { return m_viewer.get_used_extruders_ids(); }
+    bool is_extruder_visible(uint8_t extruder_id) const { return m_viewer.is_extruder_visible(extruder_id); }
+    void set_extruder_visible(uint8_t extruder_id, bool visible) {
+        if (m_viewer.is_extruder_visible(extruder_id) != visible) {
+            m_viewer.set_extruder_visible(extruder_id, visible);
+            update_moves_slider();
+        }
+    }
     void enable_legend(bool enable) { m_legend_enabled = enable; }
     float get_legend_height() { return m_legend_height; }
 

@@ -73,12 +73,17 @@ json part_selector_schema(const std::string& description);
 // ToolError when it runs longer than timeout_s or OrcaSlicer closes.
 void wait_for_plater_jobs(ToolContext& ctx, int timeout_s = 600);
 
+// The preview's shown layer range and view type, added to results that show the preview. An empty
+// object when the preview holds no toolpaths. GUI thread only.
+json preview_summary();
+
 // Registration, one function per tool group.
 void register_project_tools(ToolRegistry& registry);
 void register_object_tools(ToolRegistry& registry);
 void register_settings_tools(ToolRegistry& registry);
 void register_mesh_tools(ToolRegistry& registry);
 void register_slice_tools(ToolRegistry& registry);
+void register_preview_tools(ToolRegistry& registry);
 
 // Builds the full tool table.
 void register_all_tools(ToolRegistry& registry);

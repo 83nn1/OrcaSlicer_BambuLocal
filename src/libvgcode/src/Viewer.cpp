@@ -169,6 +169,16 @@ void Viewer::toggle_extrusion_role_visibility(EGCodeExtrusionRole role)
     m_impl->toggle_extrusion_role_visibility(role);
 }
 
+bool Viewer::is_extruder_visible(uint8_t extruder_id) const
+{
+    return m_impl->is_extruder_visible(extruder_id);
+}
+
+void Viewer::set_extruder_visible(uint8_t extruder_id, bool visible)
+{
+    m_impl->set_extruder_visible(extruder_id, visible);
+}
+
 const Color& Viewer::get_extrusion_role_color(EGCodeExtrusionRole role) const
 {
     return m_impl->get_extrusion_role_color(role);

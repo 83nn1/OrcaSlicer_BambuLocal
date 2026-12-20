@@ -165,6 +165,12 @@ public:
     //
     void toggle_extrusion_role_visibility(EGCodeExtrusionRole role);
     //
+    // BambuLocal: returns true if the extrusions of the given extruder are shown, and shows or hides them.
+    // Every extruder is shown by default.
+    //
+    bool is_extruder_visible(uint8_t extruder_id) const;
+    void set_extruder_visible(uint8_t extruder_id, bool visible);
+    //
     // Return the color used to render the given extrusion rols.
     //
     const Color& get_extrusion_role_color(EGCodeExtrusionRole role) const;
