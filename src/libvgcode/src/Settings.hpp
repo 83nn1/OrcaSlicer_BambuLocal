@@ -78,6 +78,9 @@ struct Settings
 		        true, // SupportTransition
 		        true, // Mixed
 		};
+
+		// BambuLocal: extruders whose extrusions are hidden, indexed by extruder id. None by default.
+		std::array<bool, 256> hidden_extruders{};
 };
 
 } // namespace libvgcode

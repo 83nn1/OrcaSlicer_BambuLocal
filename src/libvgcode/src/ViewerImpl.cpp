@@ -1341,7 +1341,7 @@ void ViewerImpl::update_enabled_entities()
                 continue;
         }
         else if (v.is_extrusion()) {
-            if (!m_settings.extrusion_roles_visibility[size_t(v.role)])
+            if (!m_settings.extrusion_roles_visibility[size_t(v.role)] || m_settings.hidden_extruders[v.extruder_id])
                 continue;
         }
         else
@@ -1705,6 +1705,21 @@ void ViewerImpl::toggle_extrusion_role_visibility(EGCodeExtrusionRole role)
     m_settings.update_colors = true;
 }
 
+bool ViewerImpl::is_extruder_visible(uint8_t extruder_id) const
+{
+    return !m_settings.hidden_extruders[extruder_id];
+}
+
+void ViewerImpl::set_extruder_visible(uint8_t extruder_id, bool visible)
+{
+    if (m_settings.hidden_extruders[extruder_id] == !visible)
+        return;
+    m_settings.hidden_extruders[extruder_id] = !visible;
+    update_view_full_range();
+    m_settings.update_enabled_entities = true;
+    m_settings.update_colors = true;
+}
+
 void ViewerImpl::set_view_visible_range(Interval::value_type min, Interval::value_type max)
 {
     // force update of the full range, to avoid clamping the visible range with full old values
@@ -2010,7 +2025,7 @@ static bool is_visible(const PathVertex& v, const Settings& settings)
     try
     {
         return (option_type == EOptionType::COUNT) ?
-            (v.type == EMoveType::Extrude) ? settings.extrusion_roles_visibility[size_t(v.role)] : false :
+            (v.type == EMoveType::Extrude) ? settings.extrusion_roles_visibility[size_t(v.role)] && !settings.hidden_extruders[v.extruder_id] : false :
             settings.options_visibility[size_t(option_type)];
     }
     catch (...)

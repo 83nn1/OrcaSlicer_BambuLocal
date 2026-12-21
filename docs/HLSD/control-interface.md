@@ -12,7 +12,7 @@ OrcaSlicer window. Claude can do the following through it:
 - paint, cut, split, combine, repair and simplify meshes, and add text
 - load and save projects
 - slice and read the result
-- take screenshots
+- take screenshots, and choose the layers and line types the preview shows
 - open the send dialog
 
 It is the same work a user does with the mouse, so every change shows up in the window and is one
@@ -101,7 +101,7 @@ runs in one of two ways (`RunOn` in `ControlTools.hpp`):
 - **Gui**: most tools. The whole tool body is marshalled to the GUI thread with `CallAfter`, and the
   worker waits for it.
 - **Worker**: tools that wait for something the GUI thread has to do first, namely `slice`,
-  `screenshot`, `arrange` and `auto_orient`. They run on the worker and make short GUI calls between
+  `screenshot`, `set_preview_layers`, `arrange` and `auto_orient`. They run on the worker and make short GUI calls between
   sleeps, so the window stays responsive and the slicing progress is drawn.
 
 A marshalled call that has not started within its timeout is dropped and reported as an error,
@@ -145,6 +145,7 @@ conventions:
 | `ToolsSettings.cpp` | `describe_settings`, `get_settings`, `set_settings`, `list_presets`, `select_preset`, `save_preset`, `list_filaments`, `edit_filament_slots`, `get_ams` |
 | `ToolsMesh.cpp` | `paint`, `cut`, `split`, `boolean`, `repair`, `simplify`, `add_text` |
 | `ToolsSlice.cpp` | `slice`, `get_slice_result`, `get_layer_changes`, `set_layer_changes` |
+| `ToolsPreview.cpp` | `get_preview_state`, `set_preview_layers`, `set_preview_options` |
 
 ### Selectors
 
@@ -190,3 +191,25 @@ changes and custom G-code, snapping each height to a layer top.
 `screenshot` switches to the 3D view or the preview, sets the camera if asked, and renders one
 frame. `GLCanvas3D::render_and_capture()` reads that frame from the back buffer just before the
 buffer swap, so the image is exactly what the window shows. It is encoded as PNG.
+
+With `hide_overlays` the captured frame leaves out what is drawn over the scene: the ImGui windows
+(legend, sliders, notifications, gizmo panels), the toolbars and the active gizmo. The overlay is
+still built for that frame, so slider changes keep reaching the toolpaths, and the window is
+redrawn with everything right after, so nothing has to be hidden and restored. `region` cuts a
+part out of the frame and scales it up for detail.
+
+### Preview
+
+The preview tools change only the view, never the project: no undo step, no dirty flag. They go
+through the controls the user clicks:
+
+- `set_preview_layers` sets both ends of the vertical layer slider (and optionally the moves
+  slider) and applies them at once with `GLCanvas3D::apply_gcode_sliders()`, the step a frame takes
+  after the user drags a slider, so the result can be read back in the same call.
+- `set_preview_options` changes the legend's colour scheme and its checkboxes for line types and
+  options (travel, retractions, seams, ...) through `GCodeViewer`, and shows or hides the legend.
+- Hiding single filaments has no control in the legend. libvgcode filters the toolpaths by
+  extruder the same way it filters them by line type (`Viewer::set_extruder_visible()`); every
+  extruder is shown unless a tool hides it.
+
+The settings live in the viewer, like the user's legend clicks, so they stay until changed again.

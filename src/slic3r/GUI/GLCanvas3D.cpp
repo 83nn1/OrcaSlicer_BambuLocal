@@ -2548,16 +2548,24 @@ void GLCanvas3D::render(bool only_init)
     _render_frame(true, only_init);
 }
 
-bool GLCanvas3D::render_and_capture(std::vector<unsigned char>& rgba, unsigned int& width, unsigned int& height)
+bool GLCanvas3D::render_and_capture(std::vector<unsigned char>& rgba, unsigned int& width, unsigned int& height, bool with_overlays)
 {
-    m_frame_capture = FrameCapture{&rgba, 0, 0};
+    m_frame_capture = FrameCapture{&rgba, 0, 0, with_overlays};
     render();
     // _render_frame() clears the target once it has read the frame.
     const bool captured = m_frame_capture.rgba == nullptr;
     width               = m_frame_capture.width;
     height              = m_frame_capture.height;
     m_frame_capture     = FrameCapture{};
+    // The frame without overlays was presented too, and its scene pass is cached without the gizmo.
+    if (!with_overlays)
+        render();
     return captured && width > 0 && height > 0;
+}
+
+bool GLCanvas3D::_capturing_without_overlays() const
+{
+    return m_frame_capture.rgba != nullptr && !m_frame_capture.overlays;
 }
 
 void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
@@ -2818,11 +2826,14 @@ void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
         m_scene_cache.render(m_background);
     }
 
-    _render_overlay_toolbars();
-    m_frame_profiler.mark("toolbars");
+    // The overlay was still built above, so its state (slider positions, ...) stays current.
+    if (!_capturing_without_overlays()) {
+        _render_overlay_toolbars();
+        m_frame_profiler.mark("toolbars");
 
-    wxGetApp().imgui()->render(draw_data);
-    m_frame_profiler.mark("imgui draw");
+        wxGetApp().imgui()->render(draw_data);
+        m_frame_profiler.mark("imgui draw");
+    }
 
     // On Wayland, eglSwapBuffers blocks when the canvas is hidden or
     // occluded. Skip the swap to avoid stalling the render loop.
@@ -2981,7 +2992,8 @@ void GLCanvas3D::_render_scene(const Camera& camera, const Size& cnv_size)
     // sidebar hints need to be rendered before the gizmos because the depth buffer
     // could be invalidated by the following gizmo render methods
     _render_selection_sidebar_hints();
-    _render_current_gizmo();
+    if (!_capturing_without_overlays())
+        _render_current_gizmo();
 
 #if ENABLE_RAYCAST_PICKING_DEBUG
     if (m_picking_enabled && !m_mouse.dragging && !m_gizmos.is_dragging() && !m_rectangle_selection.is_dragging())
@@ -10145,7 +10157,6 @@ void GLCanvas3D::_render_gcode_overlay(int canvas_width, int canvas_height)
 {
     m_gcode_viewer.render_overlay(canvas_width, canvas_height, SLIDER_RIGHT_MARGIN * GCODE_VIEWER_SLIDER_SCALE);
     IMSlider *layers_slider = m_gcode_viewer.get_layers_slider();
-    IMSlider *moves_slider  = m_gcode_viewer.get_moves_slider();
 
     if (layers_slider->is_need_post_tick_event()) {
         auto evt = new wxCommandEvent(EVT_CUSTOMEVT_TICKSCHANGED, m_canvas->GetId());
@@ -10153,6 +10164,14 @@ void GLCanvas3D::_render_gcode_overlay(int canvas_width, int canvas_height)
         wxPostEvent(m_canvas, *evt);
         layers_slider->reset_post_tick_event();
     }
+
+    apply_gcode_sliders();
+}
+
+void GLCanvas3D::apply_gcode_sliders()
+{
+    IMSlider *layers_slider = m_gcode_viewer.get_layers_slider();
+    IMSlider *moves_slider  = m_gcode_viewer.get_moves_slider();
 
     if (layers_slider->is_dirty()) {
         set_volumes_z_range({layers_slider->GetLowerValueD(), layers_slider->GetHigherValueD()});

@@ -164,6 +164,9 @@ public:
 
     bool is_extrusion_role_visible(EGCodeExtrusionRole role) const;
     void toggle_extrusion_role_visibility(EGCodeExtrusionRole role);
+    // BambuLocal
+    bool is_extruder_visible(uint8_t extruder_id) const;
+    void set_extruder_visible(uint8_t extruder_id, bool visible);
 
     const Interval& get_view_full_range() const { return m_view_range.get_full(); }
     const Interval& get_view_enabled_range() const { return m_view_range.get_enabled(); }

@@ -115,6 +115,7 @@ set(SLIC3R_GUI_SOURCES
     GUI/Control/ControlTools.hpp
     GUI/Control/ToolsMesh.cpp
     GUI/Control/ToolsObjects.cpp
+    GUI/Control/ToolsPreview.cpp
     GUI/Control/ToolsProject.cpp
     GUI/Control/ToolsSettings.cpp
     GUI/Control/ToolsSlice.cpp

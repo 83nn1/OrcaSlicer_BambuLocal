@@ -29,7 +29,7 @@ Dieser Fork holt sie in den LAN-Only-Modus zurück. Er spricht dafür direkt mit
 | Beim Start automatisch mit dem letzten Drucker verbinden (abschaltbar) | ⚠️¹ | ✅ |
 | Desktop-Benachrichtigung, wenn ein Druck fertig ist, abbricht oder pausiert (abschaltbar) | ❌ | ✅ |
 | Druckhistorie: im Speicher-Tab steht, wann eine Datei zuletzt gedruckt wurde, wie lange es gedauert hat und ob es geklappt hat; Sortierung „Zuletzt gedruckte zuerst“ und Knopf „Nochmal drucken“ im Gerät-Tab | ❌ | ✅ |
-| Steuerung durch Claude: Claude in Claude Desktop bedient Orca (Filamente zuweisen, Einstellungen ändern, slicen; druckt nie selbst), standardmäßig aus | ❌ | ✅ |
+| Steuerung durch Claude: Claude in Claude Desktop bedient Orca (Filamente zuweisen, Einstellungen ändern, slicen, die Vorschau Schicht für Schicht und nach Linientyp prüfen; druckt nie selbst), standardmäßig aus | ❌ | ✅ |
 | Bambu-Handy-App, Zugriff von unterwegs | ❌ | ❌ |
 
 ¹ Seit OrcaSlicer 2.5.0 verbindet sich auch das Original beim Start wieder, aber ohne Einstellung und mit einem LAN-Drucker nur, wenn es ihn beim Start schon im Netzwerk gefunden hat. Der Fork verbindet, sobald sich der Drucker meldet, und lässt sich abschalten.

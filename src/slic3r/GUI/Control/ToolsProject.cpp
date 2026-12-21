@@ -2,6 +2,7 @@
 // print dialog.
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -206,8 +207,9 @@ ToolResult select(const json& args, ToolContext&)
     return r;
 }
 
-// Encodes the captured frame (RGBA, rows bottom-up) as a PNG no larger than max_size.
-std::string frame_to_png_base64(const std::vector<unsigned char>& rgba, unsigned int w, unsigned int h, int max_size)
+// Encodes the captured frame (RGBA, rows bottom-up) as a PNG no larger than max_size. A region
+// (x0, y0, x1, y1 in frame pixels, origin top left) is cut out and scaled up to max_size.
+std::string frame_to_png_base64(const std::vector<unsigned char>& rgba, unsigned int w, unsigned int h, int max_size, const wxRect& region)
 {
     wxImage        image(int(w), int(h), false);
     unsigned char* rgb = image.GetData();
@@ -220,8 +222,13 @@ std::string frame_to_png_base64(const std::vector<unsigned char>& rgba, unsigned
             dst[3 * x + 2] = src[4 * x + 2];
         }
     }
-    const int longest = int(std::max(w, h));
-    if (longest > max_size) {
+    if (!region.IsEmpty()) {
+        image = image.GetSubImage(region);
+        // Enlarge a small region to max_size, at most 8 times, so details become readable.
+        const int    longest = std::max(region.width, region.height);
+        const double f       = std::min(double(max_size) / longest, 8.);
+        image.Rescale(std::max(1, int(region.width * f)), std::max(1, int(region.height * f)), wxIMAGE_QUALITY_HIGH);
+    } else if (const int longest = int(std::max(w, h)); longest > max_size) {
         const double f = double(max_size) / longest;
         image.Rescale(std::max(1, int(w * f)), std::max(1, int(h * f)), wxIMAGE_QUALITY_HIGH);
     }
@@ -239,6 +246,13 @@ ToolResult screenshot(const json& args, ToolContext& ctx)
     const std::string camera = arg_string(args, "camera", std::string());
     const std::string zoom   = arg_string(args, "zoom", std::string());
     const int         max_size = std::clamp(arg_int(args, "max_size", 1280), 200, 2400);
+    const bool        hide_overlays = arg_bool(args, "hide_overlays", false);
+    std::vector<double> region;
+    if (has_arg(args, "region")) {
+        region = arg_doubles(args, "region", 4);
+        if (region[2] <= region[0] || region[3] <= region[1])
+            throw ToolError("'region' must be [x0, y0, x1, y1] with x1 > x0 and y1 > y0, in pixels of the full frame");
+    }
     static const std::vector<std::string> cameras = {"iso", "top", "bottom", "front", "rear", "left", "right", "topfront"};
     if (!camera.empty() && std::find(cameras.begin(), cameras.end(), camera) == cameras.end())
         throw ToolError("Unknown camera \"" + camera + "\"; use iso, top, bottom, front, rear, left, right or topfront");
@@ -284,12 +298,25 @@ ToolResult screenshot(const json& args, ToolContext& ctx)
             canvas->zoom_to_selection();
         else if (!zoom.empty() && zoom != "keep")
             throw ToolError("'zoom' must be plate, objects, selection or keep");
-        if (!canvas->render_and_capture(rgba, w, h))
+        if (!canvas->render_and_capture(rgba, w, h, !hide_overlays))
             throw ToolError("The 3D view could not be captured (is the OrcaSlicer window minimized?)");
-        info = json{{"view", p.is_preview_shown() ? "preview" : "3d"}, {"plate", p.get_partplate_list().get_curr_plate_index() + 1}};
+        info = json{{"view", p.is_preview_shown() ? "preview" : "3d"},
+                    {"plate", p.get_partplate_list().get_curr_plate_index() + 1},
+                    {"frame_size", {w, h}}};
+        if (p.is_preview_shown())
+            info.update(preview_summary());
     });
+    wxRect crop;
+    if (!region.empty()) {
+        const int x0 = std::clamp(int(std::floor(region[0])), 0, int(w) - 1);
+        const int y0 = std::clamp(int(std::floor(region[1])), 0, int(h) - 1);
+        const int x1 = std::clamp(int(std::ceil(region[2])), x0 + 1, int(w));
+        const int y1 = std::clamp(int(std::ceil(region[3])), y0 + 1, int(h));
+        crop         = wxRect(x0, y0, x1 - x0, y1 - y0);
+        info["region"] = {x0, y0, x1, y1};
+    }
     ToolResult r;
-    r.images.push_back(ToolImage{"image/png", frame_to_png_base64(rgba, w, h, max_size)});
+    r.images.push_back(ToolImage{"image/png", frame_to_png_base64(rgba, w, h, max_size, crop)});
     r.data = info;
     return r;
 }
@@ -361,12 +388,18 @@ void register_project_tools(ToolRegistry& reg)
     reg.add(make_tool("screenshot",
                       "Returns a PNG of the 3D view or the sliced preview as the user would see it. Optional: view (3d, preview), "
                       "camera (iso, top, bottom, front, rear, left, right, topfront), zoom (plate, objects, selection, keep), plate, "
-                      "max_size in pixels (default 1280). Changing the camera also changes it in the window.",
+                      "max_size in pixels (default 1280), hide_overlays (true leaves the legend, sliders, notifications, toolbars "
+                      "and the active gizmo out of the image; the window keeps them), region [x0, y0, x1, y1] (a part of the frame "
+                      "in pixels, origin top left, scaled up to max_size; the result's frame_size gives the full frame). In the "
+                      "preview the result adds the shown layer range and view_type. Changing the camera also changes it in the "
+                      "window; nothing else in the window changes.",
                       {{"view", {{"type", "string"}, {"enum", {"3d", "preview"}}}},
                        {"camera", {{"type", "string"}}},
                        {"zoom", {{"type", "string"}}},
                        {"plate", {{"type", "integer"}, {"minimum", 1}}},
-                       {"max_size", {{"type", "integer"}}}},
+                       {"max_size", {{"type", "integer"}}},
+                       {"hide_overlays", {{"type", "boolean"}}},
+                       {"region", {{"type", "array"}, {"items", {{"type", "number"}}}, {"minItems", 4}, {"maxItems", 4}}}},
                       {}, true),
             RunOn::Worker, screenshot);
     reg.add(make_tool("open_print_dialog",

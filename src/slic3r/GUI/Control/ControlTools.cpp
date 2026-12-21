@@ -89,6 +89,7 @@ void register_all_tools(ToolRegistry& registry)
     register_settings_tools(registry);
     register_mesh_tools(registry);
     register_slice_tools(registry);
+    register_preview_tools(registry);
 }
 
 const char* control_instructions()
@@ -103,7 +104,9 @@ const char* control_instructions()
            "Settings: find exact keys with describe_settings. Process, filament and printer edits stay unsaved preset edits "
            "until save_preset; object and part overrides belong to the project. Prefer local overrides (objects, parts, "
            "modifiers from add_part, height ranges) when only some objects need different settings.\n"
-           "Check results: slice returns time, weight and warnings; screenshot shows the 3D view or the preview.\n"
+           "Check results: slice returns time, weight and warnings; screenshot shows the 3D view or the preview. To inspect "
+           "single layers or line types (e.g. support interfaces), use set_preview_layers and set_preview_options, then "
+           "screenshot(view=preview, hide_overlays=true); these change only the view, never the project.\n"
            "Never start a print. open_print_dialog only opens the dialog, and only when the user asked; the user starts the "
            "print. Ask before discarding unsaved work (open_project, new_project) or deleting objects the user did not name.";
 }

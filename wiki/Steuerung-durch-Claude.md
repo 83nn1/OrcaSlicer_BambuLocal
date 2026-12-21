@@ -10,6 +10,7 @@ Beispiele für Aufträge:
 - „Mach ab 12 mm Höhe einen Farbwechsel.“
 - „Slice Platte 2 und sag mir Druckzeit und Gewicht.“
 - „Zeig mir einen Screenshot der Vorschau.“
+- „Zeig mir nur die Stützen und Stützstruktur-Schnittstellen knapp unter der Modellunterseite.“
 
 **Drucken startet Claude nie.** Claude kann höchstens den Sendedialog öffnen, und zwar nur, wenn man darum bittet. Den Druck startet man selbst.
 
@@ -33,7 +34,8 @@ Nach einem Update von Orca braucht man die Erweiterung normalerweise nicht neu z
 - **Mesh:** Farben, Stützen, Naht und Fuzzy Skin nach Regeln malen (z. B. „alles über 20 mm rot“), schneiden, teilen, boolesche Operationen, reparieren, vereinfachen, Text hinzufügen
 - **Projekt:** 3MF öffnen und speichern, Modelle importieren, Rückgängig und Wiederholen
 - **Slicen:** slicen und das Ergebnis lesen (Druckzeit, Filamentverbrauch, Gewicht, Warnungen); Pause, Farbwechsel und eigener G-Code pro Schicht
-- **Screenshots** der 3D-Ansicht und der Vorschau, damit Claude das Ergebnis sieht
+- **Screenshots** der 3D-Ansicht und der Vorschau, damit Claude das Ergebnis sieht, auf Wunsch ohne Legende, Schieberegler und Benachrichtigungen oder als vergrößerter Ausschnitt
+- **Vorschau steuern:** Schichtbereich und Bewegungs-Schieberegler setzen, Farbschema wählen (Linientyp, Filament, Geschwindigkeit, Schichthöhe, …), einzelne Linientypen (z. B. nur Stützen und Stützstruktur-Schnittstellen), Fahrwege, Rückzüge, Nähte, Legende und einzelne Filamente ein- und ausblenden. Das ändert nur die Ansicht, nicht das Projekt, und bleibt so, bis man es in der Legende oder über Claude wieder ändert.
 
 Bewusst nicht dabei sind Kalibrierungstests, der Gerät-Tab (außer dem Lesen der AMS-Belegung) und Orcas eigene Programmeinstellungen.
 
