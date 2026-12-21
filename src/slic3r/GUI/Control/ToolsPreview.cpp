@@ -309,17 +309,17 @@ ToolResult set_preview_layers(const json& args, ToolContext& ctx)
         layers->SetSelectionSpan(low, high);
         canvas.apply_gcode_sliders();
 
-        if (has_arg(args, "moves")) {
-            GUI::IMSlider* moves = viewer.get_moves_slider();
-            const json&    value = args["moves"];
-            if (value.is_string() && value.get<std::string>() == "end")
-                moves->SetHigherValue(moves->GetMaxValue());
-            else if (value.is_number())
-                moves->SetHigherValue(std::clamp(arg_int(args, "moves") - 1, moves->GetMinValue(), moves->GetMaxValue()));
-            else
-                throw ToolError("'moves' must be \"end\" or a move number (1-based)");
-            canvas.apply_gcode_sliders();
-        }
+        // The moves slider keeps its start position when the layers change while it sits at the
+        // start, so put it at the end unless a move is asked for.
+        GUI::IMSlider* moves = viewer.get_moves_slider();
+        const json     value = has_arg(args, "moves") ? args["moves"] : json("end");
+        if (value.is_string() && value.get<std::string>() == "end")
+            moves->SetHigherValue(moves->GetMaxValue());
+        else if (value.is_number())
+            moves->SetHigherValue(std::clamp(arg_int(args, "moves") - 1, moves->GetMinValue(), moves->GetMaxValue()));
+        else
+            throw ToolError("'moves' must be \"end\" or a move number (1-based)");
+        canvas.apply_gcode_sliders();
         redraw_preview();
 
         r.data          = layers_state(viewer);
@@ -430,8 +430,8 @@ void register_preview_tools(ToolRegistry& reg)
                       "Sets both ends of the preview's vertical layer slider, as dragging them does, and shows the preview of the "
                       "plate (switching plate and tab if needed). Ends: low_layer/high_layer (1-based) or low_z/high_z in mm "
                       "(nearest layer); a missing low end means the first layer, a missing high end the top layer; values are "
-                      "clamped to the layers. moves: \"end\" or a move number (1-based) for the horizontal moves slider; setting the "
-                      "layers puts it at the end. Changes only the view (slider positions), not the project. Fails when the plate "
+                      "clamped to the layers. moves: \"end\" (default) or a move number (1-based) for the horizontal moves slider, "
+                      "which covers the top shown layer. Changes only the view (slider positions), not the project. Fails when the plate "
                       "is not sliced or its result is outdated. Returns layer_low, layer_high, z_low, z_high, layer_count and moves.",
                       {{"plate", plate},
                        {"low_layer", {{"type", "integer"}, {"minimum", 1}}},
