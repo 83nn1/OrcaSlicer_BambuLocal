@@ -40,26 +40,25 @@ Nicht möglich ist nur, was zwingend über die Server von Bambu Lab läuft: die 
 
 - Für Besitzer eines Bambu-Lab-Druckers der Serien **P1** (P1P, P1S) oder **A1** (A1, A1 mini), die den Drucker im LAN-Only-Modus betreiben. Getestet ist alles an einem P1S.
 - **X1C, X2D und H2C** (sowie andere X1- und H2-Drucker) bringen im LAN-Modus einen eigenen Dateidienst mit, über den schon das Original Speicher-Tab und Objekte überspringen anbietet. Der Fork nutzt diesen Weg weiter und weicht nur auf FTPS aus, wenn der Dateidienst nicht erreichbar ist. Automatisch verbinden funktioniert mit jedem Modell. Den neuen H3C unterstützt OrcaSlicer selbst noch nicht. An diesen Druckern ist nichts getestet, Details unter [Druckermodelle](https://github.com/83nn1/OrcaSlicer_BambuLocal/wiki/Druckermodelle).
-- Für Windows (x64 und ARM64), macOS (Apple Silicon und Intel) und Linux (x86_64 und ARM64). Getestet wird unter Windows, die macOS- und Linux-Builds entstehen aus demselben Code, sind aber nicht an einem Drucker geprüft.
+- Für Windows (x64) und Linux (x86_64). Getestet wird unter Windows, die Linux-Builds entstehen aus demselben Code, sind aber nicht an einem Drucker geprüft. Für macOS und ARM64 gibt es keine neuen Builds mehr.
 
 Drucker im Cloud-Modus verhalten sich wie im Original-OrcaSlicer. Abgesehen von den oben genannten Funktionen ist der Fork ein ganz normales OrcaSlicer und wird regelmäßig mit dem Original abgeglichen. Aktuelle Basis ist OrcaSlicer 2.5.4.
 
 ## Download
 
-Der letzte gültige Build steht unter [Releases](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/latest), aktuell **V0.18.1** auf Basis von OrcaSlicer 2.5.4. Welche Version installiert ist, zeigen das Startfenster und *Hilfe → Über*. Direkt herunterladen:
+Der letzte gültige Build steht unter [Releases](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/latest), aktuell **V0.19.2** auf Basis von OrcaSlicer 2.5.4. Welche Version installiert ist, zeigen das Startfenster und *Hilfe → Über*. Direkt herunterladen:
 
 | Windows | Installer | Portable |
 |---|---|---|
 | x64 | [OrcaSlicer_BambuLocal_Windows_x64_Installer.exe](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/latest/download/OrcaSlicer_BambuLocal_Windows_x64_Installer.exe) | [OrcaSlicer_BambuLocal_Windows_x64_portable.zip](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/latest/download/OrcaSlicer_BambuLocal_Windows_x64_portable.zip) |
-| ARM64 | [OrcaSlicer_BambuLocal_Windows_arm64_Installer.exe](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/latest/download/OrcaSlicer_BambuLocal_Windows_arm64_Installer.exe) | [OrcaSlicer_BambuLocal_Windows_arm64_portable.zip](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/latest/download/OrcaSlicer_BambuLocal_Windows_arm64_portable.zip) |
 
-| macOS und Linux | Download |
+| Linux | Download |
 |---|---|
-| macOS (Apple Silicon und Intel) | [OrcaSlicer_BambuLocal_macOS_universal.dmg](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/latest/download/OrcaSlicer_BambuLocal_macOS_universal.dmg) |
-| Linux x86_64 | [OrcaSlicer_BambuLocal_Linux_x86_64.AppImage](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/latest/download/OrcaSlicer_BambuLocal_Linux_x86_64.AppImage) |
-| Linux ARM64 | [OrcaSlicer_BambuLocal_Linux_aarch64.AppImage](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/latest/download/OrcaSlicer_BambuLocal_Linux_aarch64.AppImage) |
+| x86_64 | [OrcaSlicer_BambuLocal_Linux_x86_64.AppImage](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/latest/download/OrcaSlicer_BambuLocal_Linux_x86_64.AppImage) |
 
-Die macOS-App ist nicht von Apple signiert. Nach dem Kopieren nach *Programme* blockiert macOS den ersten Start; im Terminal hilft `xattr -dr com.apple.quarantine /Applications/OrcaSlicer.app`. Die AppImage-Datei unter Linux vor dem ersten Start ausführbar machen (`chmod +x`).
+Die letzte Version mit Dateien für macOS, Windows ARM64 und Linux ARM64 ist [V0.18.1](https://github.com/83nn1/OrcaSlicer_BambuLocal/releases/tag/v0.18.1). Die macOS-App ist nicht von Apple signiert; blockiert macOS den ersten Start, hilft im Terminal `xattr -dr com.apple.quarantine /Applications/OrcaSlicer.app`.
+
+Die AppImage-Datei unter Linux vor dem ersten Start ausführbar machen (`chmod +x`).
 
 ## So geht's los
 

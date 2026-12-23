@@ -2,7 +2,7 @@
 
 ## Installer über GitHub Actions
 
-*Actions → Build all → Run workflow*, danach unter *Artifacts* herunterladen. Jeder Lauf baut Windows (x64, ARM64), macOS (Universal-DMG aus arm64 und x86_64) und Linux (AppImage und Flatpak für x86_64 und aarch64). Die macOS-App ist nicht signiert und nicht notarisiert, weil das ein Apple-Entwicklerkonto braucht; das Original signiert nur in seinem eigenen Repo.
+*Actions → Build all → Run workflow*, danach unter *Artifacts* herunterladen. Jeder Lauf baut Windows (x64) und Linux (AppImage und Flatpak für x86_64). Builds für macOS und ARM64 sind im Fork abgeschaltet; die Jobs dafür laufen in `build_all.yml` nur noch im Repo des Originals.
 
 ## Versionsnummern
 
@@ -12,11 +12,11 @@ Die Builds dieses Forks haben eine eigene Versionsnummer (`BambuLocal_VERSION` i
 
 Ein Release entsteht aus einem erfolgreichen *Build all*-Lauf auf `main`: *Actions → BambuLocal release → Run workflow* mit dessen Run-ID und der Version aus `version.inc`. Builds aus Pull Requests werden nicht veröffentlicht.
 
-Die Dateinamen im Release sind immer gleich (`OrcaSlicer_BambuLocal_Windows_{x64,arm64}_{Installer.exe,portable.zip}`, `OrcaSlicer_BambuLocal_macOS_universal.dmg`, `OrcaSlicer_BambuLocal_Linux_{x86_64,aarch64}.AppImage`), die Download-Links im README zeigen deshalb immer auf das neueste Release.
+Die Dateinamen im Release sind immer gleich (`OrcaSlicer_BambuLocal_Windows_x64_{Installer.exe,portable.zip}`, `OrcaSlicer_BambuLocal_Linux_x86_64.AppImage`), die Download-Links im README zeigen deshalb immer auf das neueste Release.
 
 ## Abgleich mit OrcaSlicer
 
-Der Fork übernimmt neue Versionen des Originals per Merge des jeweiligen Release-Tags (Remote `upstream` = `OrcaSlicer/OrcaSlicer`), ohne Force-Push. Aktuelle Basis ist OrcaSlicer 2.5.4 (V0.18.x).
+Der Fork übernimmt neue Versionen des Originals per Merge des jeweiligen Release-Tags (Remote `upstream` = `OrcaSlicer/OrcaSlicer`), ohne Force-Push. Aktuelle Basis ist OrcaSlicer 2.5.4 (seit V0.18.1).
 
 OrcaSlicer 2.5.0 bringt ein Python-Plugin-System. Die Funktionen dieses Forks lassen sich damit nicht als Plugin umsetzen: Plugins kommen weder an die Druckerverbindung des Geräte-Tabs noch an den Speicher-Tab oder den Dialog „Teile überspringen“, und das automatische Verbinden braucht Änderungen im Kern. Der Fork bleibt deshalb ein Fork.
 
