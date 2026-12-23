@@ -761,14 +761,13 @@ jobs:
           ARCH=$(uname -m) "$appimagetool" --appimage-extract-and-run squashfs-root "$appimage"
           rm -rf squashfs-root
         # Ship the freshly-built validator so slice_check_linux (build_all.yml)
-        # can slice-sweep the shipped profiles with this PR's engine. Taken from
-        # the aarch64 leg so the sweep also exercises the arm build; x86_64 on
-        # SELF_HOSTED, which skips arm64.
+        # can slice-sweep the shipped profiles with this PR's engine. BambuLocal:
+        # taken from the x86_64 leg, because the fork builds no aarch64.
       - name: Upload profile validator (for slice check)
-        if: ${{ runner.os == 'Linux' && (vars.SELF_HOSTED && inputs.arch != 'aarch64' || !vars.SELF_HOSTED && inputs.arch == 'aarch64') }}
+        if: ${{ runner.os == 'Linux' && inputs.arch != 'aarch64' }}
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ github.sha }}-profile-validator-linux-${{ inputs.arch == 'aarch64' && 'aarch64' || 'x86_64' }}
+          name: ${{ github.sha }}-profile-validator-linux-x86_64
           overwrite: true
           path: ./build/src/Release/OrcaSlicer_profile_validator
           retention-days: 5
